@@ -46,7 +46,7 @@ if (!empty($image)) {
     // Очищаем имя файла от опасных символов
     $safe_image = basename($image);
     $safe_image = preg_replace('/[^a-zA-Zа-яА-ЯёЁ0-9._-]/u', '', $safe_image);
-    
+
     $folders = [
         'мангал' => 'Мангалы', 'лавочка' => 'Лавочки', 'козырек' => 'Навесы',
         'забор' => 'Заборы', 'ворота' => 'Ворота', 'оградк' => 'Оградки',
@@ -106,25 +106,31 @@ if (!empty($image)) {
     <div class="order-form">
         <form method="POST" action="zakazSChD.php">
             <?php echo csrf_token_field(); ?>
-            <input type="hidden" name="id" value="<?php echo htmlspecialchars($idi); ?>">
-            <p>Номер заказа: <input type="text" name="id_display" readonly value="<?php echo htmlspecialchars($idi); ?>"></p>
-            <p>Дата: <input type="text" name="date" value="<?php echo htmlspecialchars($date); ?>"></p>
-            <p>Изделие: <input type="text" name="izdelie" value="<?php echo htmlspecialchars($izdelie); ?>"></p>
-            <p>Имя файла изображения: <input type="text" name="image" value="<?php echo htmlspecialchars($image); ?>"></p>
-            <p>Длина: <input type="text" name="dlina" value="<?php echo htmlspecialchars($dlina); ?>"></p>
-            <p>Ширина: <input type="text" name="shirina" value="<?php echo htmlspecialchars($shirina); ?>"></p>
-            <p>Высота: <input type="text" name="visota" value="<?php echo htmlspecialchars($visota); ?>"></p>
-            <p>Стоимость: <input type="number" step="0.01" name="prise" value="<?php echo htmlspecialchars($prise); ?>"></p>
-            <p>Оплата: <input type="number" step="0.01" name="pay" value="<?php echo htmlspecialchars($pay); ?>"></p>
-            <p>Процесс выполнения: <textarea name="proces"><?php echo htmlspecialchars($proces); ?></textarea></p>
-            <p>Имя: <input type="text" name="name" value="<?php echo htmlspecialchars($name); ?>"></p>
-            <p>Телефон: <input type="text" name="tel" value="<?php echo htmlspecialchars($tel); ?>"></p>
-            <p>Email: <input type="email" name="email" value="<?php echo htmlspecialchars($email); ?>"></p>
-            <p>Комментарий: <textarea name="coment"><?php echo htmlspecialchars($coment); ?></textarea></p>
+            <input type="hidden" name="id" value="<?php echo htmlspecialchars($idi ?? ''); ?>">
+            <p>Номер заказа: <input type="text" name="id_display" readonly value="<?php echo htmlspecialchars($idi ?? ''); ?>"></p>
+            <p>Дата: <input type="text" name="date" value="<?php echo htmlspecialchars($date ?? ''); ?>"></p>
+            <p>Изделие: <input type="text" name="izdelie" value="<?php echo htmlspecialchars($izdelie ?? ''); ?>"></p>
+            <p>Имя файла изображения: <input type="text" name="image" value="<?php echo htmlspecialchars($image ?? ''); ?>"></p>
+            <p>Длина: <input type="text" name="dlina" value="<?php echo htmlspecialchars($dlina ?? ''); ?>"></p>
+            <p>Ширина: <input type="text" name="shirina" value="<?php echo htmlspecialchars($shirina ?? ''); ?>"></p>
+            <p>Высота: <input type="text" name="visota" value="<?php echo htmlspecialchars($visota ?? ''); ?>"></p>
+            <p>Стоимость: <input type="number" step="0.01" name="prise" value="<?php echo htmlspecialchars($prise ?? ''); ?>"></p>
+            <p>Оплата: <input type="number" step="0.01" name="pay" value="<?php echo htmlspecialchars($pay ?? ''); ?>"></p>
+            <p>Процесс выполнения: <textarea name="proces"><?php echo htmlspecialchars($proces ?? ''); ?></textarea></p>
+            <p>Имя: <input type="text" name="name" value="<?php echo htmlspecialchars($name ?? ''); ?>"></p>
+            <p>Телефон: <input type="text" name="tel" value="<?php echo htmlspecialchars($tel ?? ''); ?>"></p>
+            <p>Email: <input type="email" name="email" value="<?php echo htmlspecialchars($email ?? ''); ?>"></p>
+            <p>Комментарий: <textarea name="coment"><?php echo htmlspecialchars($coment ?? ''); ?></textarea></p>
             <p>
-                <input type="submit" name="Save" value="Добавить" <?php if (!$isNew) echo 'style="display:none"'; ?>>
-                <input type="submit" name="Change" value="Изменить" <?php if ($isNew) echo 'style="display:none"'; ?>>
-                <input type="submit" name="Delete" value="Удалить" <?php if ($isNew) echo 'style="display:none"'; ?>>
+                <input type="submit" name="Save" value="Добавить" <?php if (!$isNew) {
+                    echo 'style="display:none"';
+                } ?>>
+                <input type="submit" name="Change" value="Изменить" <?php if ($isNew) {
+                    echo 'style="display:none"';
+                } ?>>
+                <input type="submit" name="Delete" value="Удалить" <?php if ($isNew) {
+                    echo 'style="display:none"';
+                } ?>>
             </p>
         </form>
     </div>

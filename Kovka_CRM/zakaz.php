@@ -37,12 +37,12 @@ if ($result && $result->num_rows > 0) {
         $id = htmlspecialchars($row['Id']);
         echo "<tbody>
         <tr class='clickable-row' data-id='$id'>
-            <td>" . htmlspecialchars($row['Id']) . "</td>
-            <td>" . htmlspecialchars($row['date']) . "</td>
-            <td>" . htmlspecialchars($row['izdelie']) . "</td>
-            <td>" . htmlspecialchars($row['Prise']) . "</td>
-            <td>" . htmlspecialchars($row['Pay']) . "</td>
-            <td>" . htmlspecialchars($row['Proces']) . "</td>
+            <td>" . htmlspecialchars($row['Id'] ?? '') . "</td>
+            <td>" . htmlspecialchars($row['date'] ?? '') . "</td>
+            <td>" . htmlspecialchars($row['izdelie'] ?? '') . "</td>
+            <td>" . htmlspecialchars($row['Prise'] ?? '') . "</td>
+            <td>" . htmlspecialchars($row['Pay'] ?? '') . "</td>
+            <td>" . htmlspecialchars($row['Proces'] ?? '') . "</td>
         </tr>
         </tbody>";
     }

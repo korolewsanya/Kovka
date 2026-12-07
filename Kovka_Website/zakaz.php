@@ -73,19 +73,19 @@ $data = date("Y-m-d H:i:s");
             <div class="product-image">
                 <img src="<?= htmlspecialchars($imageSrc) ?>" alt="<?= htmlspecialchars($izdelie) ?>">
             </div>
-            <div class="product-title"><?= htmlspecialchars($izdelie) ?></div>
+            <div class="product-title"><?= htmlspecialchars($izdelie ?? '') ?></div>
             <div class="specs">
                 <div class="spec-item">
                     <span class="spec-label">Длина</span>
-                    <span class="spec-value"><?= htmlspecialchars($dlina) ?></span>
+                    <span class="spec-value"><?= htmlspecialchars($dlina ?? '') ?></span>
                 </div>
                 <div class="spec-item">
                     <span class="spec-label">Ширина</span>
-                    <span class="spec-value"><?= htmlspecialchars($shirina) ?></span>
+                    <span class="spec-value"><?= htmlspecialchars($shirina ?? '') ?></span>
                 </div>
                 <div class="spec-item">
                     <span class="spec-label">Высота</span>
-                    <span class="spec-value"><?= htmlspecialchars($visota) ?></span>
+                    <span class="spec-value"><?= htmlspecialchars($visota ?? '') ?></span>
                 </div>
             </div>
             <div class="price"><?= number_format($prise, 0, '.', ' ') ?> ₽</div>
@@ -126,13 +126,13 @@ $data = date("Y-m-d H:i:s");
                         </span>
                      </label>
                 </div>
-                <input type="hidden" name="data" value="<?= htmlspecialchars($data) ?>">
-                <input type="hidden" name="izdelie" value="<?= htmlspecialchars($izdelie) ?>">
-                <input type="hidden" name="image" value="<?= htmlspecialchars($image) ?>">
-                <input type="hidden" name="dlina" value="<?= htmlspecialchars($dlina) ?>">
-                <input type="hidden" name="shirina" value="<?= htmlspecialchars($shirina) ?>">
-                <input type="hidden" name="visota" value="<?= htmlspecialchars($visota) ?>">
-                <input type="hidden" name="prise" value="<?= htmlspecialchars($prise) ?>">
+                <input type="hidden" name="data" value="<?= htmlspecialchars($data ?? '') ?>">
+                <input type="hidden" name="izdelie" value="<?= htmlspecialchars($izdelie ?? '') ?>">
+                <input type="hidden" name="image" value="<?= htmlspecialchars($image ?? '') ?>">
+                <input type="hidden" name="dlina" value="<?= htmlspecialchars($dlina ?? '') ?>">
+                <input type="hidden" name="shirina" value="<?= htmlspecialchars($shirina ?? '') ?>">
+                <input type="hidden" name="visota" value="<?= htmlspecialchars($visota ?? '') ?>">
+                <input type="hidden" name="prise" value="<?= htmlspecialchars($prise ?? '') ?>">
                 <button type="submit">Отправить заказ</button>
                 <div style="text-align: center;">
                     <a href="javascript:history.back()" class="back-link">← Вернуться к выбору</a>
