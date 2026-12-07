@@ -116,7 +116,7 @@ if ($result = $conn->query($sql)) {
         $image = isset($row['image']) ? $row['image'] : '';
         $imageUrl = '';
         if (!empty($image)) {
-            $imageUrl = '/Kovka_new/img/' . $image;
+            $imageUrl = '../img/' . $image;
         }
         echo "<tbody style='border:1px solid black; border-collapse:collapse'>";
         echo "<tr style='border:1px solid black' data-image-url='" . htmlspecialchars($imageUrl) . "'>";
