@@ -9,32 +9,16 @@ include "../db_connection.php";
 // Ссылка на выход
 echo '<a href="logout.php" style="float: right; margin: 10px;">Выйти</a>';
 
-// ===== Берем роль И код из СЕССИИ =====
-$role = $_SESSION['user_role'] ?? 'car';
+// ===== Берем роль, ДОЛЖНОСТЬ И код из СЕССИИ =====
+$role = $_SESSION['user_role'] ?? 'worker';
+$user_prof = $_SESSION['user_prof'] ?? 'Сотрудник'; // <-- Берем должность из сессии
 $user_cod = $_SESSION['user_cod'] ?? '';
-
-// Белый список допустимых ролей
-$allowed_roles = ['admin', 'car', 'color', 'diz', 'slesar', 'svar'];
-if (!in_array($role, $allowed_roles)) {
-    $role = 'car';
-}
 
 // Если роль admin - перенаправляем на admin.php
 if ($role === 'admin') {
     header("Location: admin.php");
     exit;
 }
-
-// Настройки для каждой роли
-$roles = [
-    'car' => ['title' => 'Водитель', 'prof_value' => 'Водитель'],
-    'color' => ['title' => 'Маляр', 'prof_value' => 'Маляр'],
-    'diz' => ['title' => 'Дизайнер', 'prof_value' => 'Дизайнер'],
-    'slesar' => ['title' => 'Слесарь', 'prof_value' => 'Слесарь'],
-    'svar' => ['title' => 'Сварщик', 'prof_value' => 'Сварщик']
-];
-
-$current_role = $roles[$role];
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -43,7 +27,7 @@ $current_role = $roles[$role];
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" type="text/css" href="admin2.css" />
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<title><?php echo htmlspecialchars($current_role['title']); ?></title>
+<title><?php echo htmlspecialchars($user_prof); ?></title>
 <style>
 .role-info {
     background: #4CAF50;
@@ -61,7 +45,7 @@ $current_role = $roles[$role];
 <body>
 
 <div class="role-info">
-    Вы вошли как: <?php echo htmlspecialchars($current_role['title']); ?>
+    Вы вошли как: <?php echo htmlspecialchars($user_prof); ?> 
 </div>
 
 <br>
@@ -72,7 +56,6 @@ $current_role = $roles[$role];
 <?php
 // ===== ИСПОЛЬЗУЕМ КОД ИЗ СЕССИИ =====
 if ($user_cod) {
-    // Ищем пользователя по коду, чтобы получить его class_work (уникальный ID)
     $found_user = null;
     $r = mysqli_query($conn, "SELECT `id`, `class_work`, `prof`, `name`, `cod` FROM `dostup`");
     if ($r) {
@@ -86,15 +69,13 @@ if ($user_cod) {
 
     if ($found_user) {
         $user_class_work = $found_user['class_work'];
-        $user_prof = $found_user['prof'];
-        $user_name = $found_user['name'];
 
         // Вывод таблицы отчётов по class_work (уникальный ID пользователя)
         $stmt = $conn->prepare("SELECT id, date, tz, otchet, class_work, prof, name, cod FROM otchet WHERE class_work = ? ORDER BY id DESC");
         $stmt->bind_param("s", $user_class_work);
         $stmt->execute();
         $res = $stmt->get_result();
-        
+
         if ($res->num_rows > 0) {
             echo "<table style='border:1px solid black; border-collapse:collapse; position:sticky; max-height:400px;'>
                 <thead>
@@ -136,16 +117,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['Save']) || isset($_P
 
     if (isset($_POST['Save'])) {
         $class_work = $_POST['class_work'] ?? '';
-        $prof       = $_POST['prof'] ?? $current_role['prof_value'];
+        $prof       = $_POST['prof'] ?? $user_prof; // <-- Используем должность из сессии
         $name       = $_POST['name'] ?? '';
         $tz         = $_POST['tz'] ?? '';
         $otchet     = $_POST['otchet'] ?? '';
         $cod        = $_POST['cod'] ?? '';
-        
+
         $tz = strip_tags($tz);
         $otchet = strip_tags($otchet);
         $name = strip_tags($name);
-        
+
         $stmt = $conn->prepare("INSERT INTO otchet (class_work, prof, name, tz, otchet, date, cod) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $stmt->bind_param("sssssss", $class_work, $prof, $name, $tz, $otchet, $date, $cod);
         if ($stmt->execute()) {
@@ -160,16 +141,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['Save']) || isset($_P
         $id = (int)($_POST['id'] ?? 0);
         if ($id > 0) {
             $class_work = $_POST['class_work'] ?? '';
-            $prof       = $_POST['prof'] ?? '';
+            $prof       = $_POST['prof'] ?? $user_prof; // <-- Используем должность из сессии
             $name       = $_POST['name'] ?? '';
             $tz         = $_POST['tz'] ?? '';
             $otchet     = $_POST['otchet'] ?? '';
             $cod        = $_POST['cod'] ?? '';
-            
+
             $tz = strip_tags($tz);
             $otchet = strip_tags($otchet);
             $name = strip_tags($name);
-            
+
             $stmt = $conn->prepare("UPDATE otchet SET class_work=?, prof=?, name=?, tz=?, otchet=?, cod=? WHERE id=?");
             $stmt->bind_param("ssssssi", $class_work, $prof, $name, $tz, $otchet, $cod, $id);
             if ($stmt->execute()) {
@@ -212,7 +193,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['Save']) || isset($_P
         <input type="hidden" id="id" name="id" value="0">
         <input type="hidden" id="cod" name="cod" readonly value="<?php echo htmlspecialchars($user_cod ?? ''); ?>">
         <input type="hidden" id="class_work" name="class_work" value="">
-        <input type="text" id="prof" name="prof" readonly value="<?php echo htmlspecialchars($current_role['prof_value']); ?>"> <br>
+        <!-- Выводим должность из сессии (Повар, Водитель и т.д.) -->
+        <input type="text" id="prof" name="prof" readonly value="<?php echo htmlspecialchars($user_prof); ?>"> <br>
         <input type="text" id="name" name="name" value="" placeholder="Имя"> <br>
         <textarea id="tz" name="tz" cols="40" rows="4" placeholder="Тех.задание"></textarea> <br>
         <textarea id="otchet" name="otchet" cols="40" rows="4" placeholder="Отчёт"></textarea> <br>
@@ -246,7 +228,7 @@ if ($result && $result->num_rows > 0) {
         $prise = htmlspecialchars($row['Prise'] ?? '');
         $pay = htmlspecialchars($row['Pay'] ?? '');
         $proces = htmlspecialchars($row['Proces'] ?? '');
-        
+
         echo "<tbody>
             <tr class='clickable-row' data-id='$id'>
                 <td>$id</td>

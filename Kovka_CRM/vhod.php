@@ -11,8 +11,8 @@ $error_message = '';
 // ==========================================
 // НАСТРОЙКИ ЗАЩИТЫ ОТ ПЕРЕБОРА
 // ==========================================
-$maxAttempts = 2;       // Максимум попыток
-$lockoutMinutes = 1;   // Блокировка в минутах
+$maxAttempts = 5;
+$lockoutMinutes = 1;
 $ip = $_SERVER['REMOTE_ADDR'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -44,7 +44,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($row['attempts'] >= $maxAttempts && $timePassed < ($lockoutMinutes * 60)) {
                 $remaining = (int)ceil(($lockoutMinutes * 60 - $timePassed) / 60);
-                if ($remaining < 1) $remaining = 1;
+                if ($remaining < 1) {
+                    $remaining = 1;
+                }
                 $error_message = "Слишком много попыток. Подождите $remaining мин.";
                 $isBlocked = true;
             }
@@ -69,7 +71,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $r = mysqli_query($conn, "SELECT `id`, `class_work`, `prof`, `name`, `cod` FROM `dostup`");
                 if ($r) {
                     while ($user = mysqli_fetch_assoc($r)) {
-                        // Сверяем введенный код с хешем
                         if (password_verify($nabor, $user['cod'])) {
                             $found = $user;
                             break;
@@ -84,53 +85,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute();
                     $stmt->close();
 
-                    $class_work = $found['class_work'];
+                    $class_work = trim($found['class_work']);
+                    $prof = trim($found['prof']);
+                    $profLower = mb_strtolower($prof, 'UTF-8');
 
-                    $roles = [
-                        1 => 'admin',
-                        2 => 'diz',
-                        3 => 'svar',
-                        4 => 'slesar',
-                        5 => 'color',
-                        6 => 'car'
-                    ];
+                    $role = 'worker'; // По умолчанию все работники
 
-                    $role = null;
-                    if (isset($roles[$class_work])) {
-                        $role = $roles[$class_work];
-                    } else {
-                        // Определяем роль по prof
-                        $profLower = mb_strtolower($found['prof'], 'UTF-8');
-                        if (mb_strpos($profLower, 'админ') !== false) $role = 'admin';
-                        elseif (mb_strpos($profLower, 'дизайн') !== false) $role = 'diz';
-                        elseif (mb_strpos($profLower, 'свар') !== false) $role = 'svar';
-                        elseif (mb_strpos($profLower, 'слесар') !== false) $role = 'slesar';
-                        elseif (mb_strpos($profLower, 'маляр') !== false) $role = 'color';
-                        elseif (mb_strpos($profLower, 'водит') !== false || mb_strpos($profLower, 'груз') !== false) $role = 'car';
+                    // Проверяем, не админ ли это (по цифре 1 или по слову "админ"/"прораб")
+                    if ($class_work == '1' || mb_strpos($profLower, 'админ') !== false || mb_strpos($profLower, 'прораб') !== false) {
+                        $role = 'admin';
                     }
 
-                    if ($role) {
-                        $_SESSION['user_logged_in'] = true;
-                        $_SESSION['user_role'] = $role;
-                        $_SESSION['user_cod'] = $nabor;
-                        $_SESSION['agreed_to_rules'] = true;
-                        $_SESSION['agreement_time'] = date('Y-m-d H:i:s');
+                    // Сохраняем данные в сессию
+                    $_SESSION['user_logged_in'] = true;
+                    $_SESSION['user_role'] = $role;
+                    $_SESSION['user_prof'] = $prof; // Сохраняем должность как есть (Повар, Грузчик и т.д.)
+                    $_SESSION['user_cod'] = $nabor;
+                    $_SESSION['agreed_to_rules'] = true;
+                    $_SESSION['agreement_time'] = date('Y-m-d H:i:s');
 
-                        // Обновляем последний код (если нужно)
-                        $updateStmt = $conn->prepare("UPDATE cod SET cod = ? WHERE id = 6");
-                        $updateStmt->bind_param("s", $nabor);
-                        $updateStmt->execute();
-                        $updateStmt->close();
+                    $updateStmt = $conn->prepare("UPDATE cod SET cod = ? WHERE id = 6");
+                    $updateStmt->bind_param("s", $nabor);
+                    $updateStmt->execute();
+                    $updateStmt->close();
 
-                        if ($role === 'admin') {
-                            header("Location: admin.php");
-                        } else {
-                            header("Location: worker.php");
-                        }
-                        exit;
+                    if ($role === 'admin') {
+                        header("Location: admin.php");
                     } else {
-                        $error_message = 'Роль не определена. Обратитесь к администратору.';
+                        header("Location: worker.php");
                     }
+                    exit;
                 } else {
                     // ОШИБКА: увеличиваем счетчик
                     if ($row) {
@@ -144,7 +128,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt->execute();
                         $stmt->close();
                     }
-
                     $error_message = 'Неверный код доступа';
                 }
             } else {

@@ -32,7 +32,8 @@ csrf_token();
            <input type="text" id="class_work" name="class_work" required placeholder="Классификация"><br>
            <input type="text" id="prof" name="prof" required size="20" placeholder="Должность"><br>
            <input type="text" id="name" name="name" required size="40" placeholder="Ф.И.О."><br>
-           <input type="text" id="cod" name="cod" required size="10" placeholder="Код доступа"><br>
+           <!-- Убрали required, чтобы при изменении можно было оставить поле пустым -->
+           <input type="text" id="cod" name="cod" size="20" placeholder="Код доступа (оставьте пустым, чтобы не менять)"><br>
            <input type="submit" id="save" name="Save" value=" Добавить "/>
            <input type="submit" id="change" name="Change" value=" Изменить "/>
            <input type="submit" id="delete" name="Delete" value=" Удалить "/>
@@ -45,7 +46,8 @@ csrf_token();
                 $('#class_work').val($(this).find('td:eq(1)').text());
                 $('#prof').val($(this).find('td:eq(2)').text());
                 $('#name').val($(this).find('td:eq(3)').text());
-                $('#cod').val($(this).find('td:eq(4)').text());
+                // Очищаем поле пароля, так как в таблице мы его скрыли
+                $('#cod').val(''); 
             });
         });
         $('div').animate({scrollTop:5000},'50');
