@@ -14,11 +14,8 @@ if (!isset($_SESSION['agreed_to_rules']) || $_SESSION['agreed_to_rules'] !== tru
 }
 // Подключение к БД
 include "../db_connection.php";
-
-//Ссылка на выход
-echo '<a href="logout.php" style="float: right; margin: 10px; color: red; font-weight: bold;">Выйти</a>';
-
 ?>
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -32,6 +29,10 @@ echo '<a href="logout.php" style="float: right; margin: 10px; color: red; font-w
 </head>
 
 <body>
+    <?php
+// ВСТАВИЛИ echo сюда, в начало body иначе не будет иконки сайта рядом с  <title>Админ
+echo '<a href="logout.php" style="float: right; margin: 10px; color: red; font-weight: bold;">Выйти</a>';
+?>
 <br>
 <div class="form_row">
     <a href="zakaz.php" target="_blank" rel="noopener noreferrer">Заказы</a>
